@@ -1,0 +1,5 @@
+*.o
+logQ.txt
+kernel.elf
+os.iso
+iso/boot/kernel.elf
