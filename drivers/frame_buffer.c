@@ -107,3 +107,19 @@ void fb_write_number(int n)
         fb_write_char(digits[count]);
     }
 }
+
+/* go back one cell and blank it */
+void fb_backspace(void)
+{
+    if (cursor_x == 0 && cursor_y == 0) {
+        return;                 /* nothing to delete */
+    }
+    if (cursor_x == 0) {        /* go to the end of the line above */
+        cursor_x = FB_WIDTH - 1;
+        cursor_y--;
+    } else {
+        cursor_x--;
+    }
+    fb_write_cell(cursor_y * FB_WIDTH + cursor_x, ' ', current_fg, current_bg);
+    fb_move(cursor_x, cursor_y);
+}

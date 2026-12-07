@@ -21,4 +21,7 @@ void kmain(void)
 
     fb_move(40, 12);
     fb_write_string("I am at x=40, y=12");
+
+    interrupts_install_idt();       
+    enable_hardware_interrupts();   
 }
