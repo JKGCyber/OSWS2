@@ -15,8 +15,29 @@ drivers/frame_buffer.o: drivers/frame_buffer.c
 drivers/io.o: drivers/io.s
 	nasm -f elf drivers/io.s -o drivers/io.o
 
-kernel.elf: source/loader.o source/functions.o source/kmain.o drivers/frame_buffer.o drivers/io.o
-	ld -T source/link.ld -melf_i386 source/loader.o source/functions.o source/kmain.o drivers/frame_buffer.o drivers/io.o -o kernel.elf
+drivers/pic.o: drivers/pic.c
+	gcc -m32 -nostdlib -nostdinc -fno-builtin -fno-stack-protector -nostartfiles -nodefaultlibs -Wall -Wextra -c drivers/pic.c -o drivers/pic.o
+
+drivers/interrupts.o: drivers/interrupts.c
+	gcc -m32 -nostdlib -nostdinc -fno-builtin -fno-stack-protector -nostartfiles -nodefaultlibs -Wall -Wextra -c drivers/interrupts.c -o drivers/interrupts.o
+
+drivers/keyboard.o: drivers/keyboard.c
+	gcc -m32 -nostdlib -nostdinc -fno-builtin -fno-stack-protector -nostartfiles -nodefaultlibs -Wall -Wextra -c drivers/keyboard.c -o drivers/keyboard.o
+
+drivers/input.o: drivers/input.c
+	gcc -m32 -nostdlib -nostdinc -fno-builtin -fno-stack-protector -nostartfiles -nodefaultlibs -Wall -Wextra -c drivers/input.c -o drivers/input.o
+
+drivers/interrupt_asm.o: drivers/interrupt_asm.s
+	nasm -f elf drivers/interrupt_asm.s -o drivers/interrupt_asm.o
+
+drivers/interrupt_handlers.o: drivers/interrupt_handlers.s
+	nasm -f elf drivers/interrupt_handlers.s -o drivers/interrupt_handlers.o
+
+drivers/hardware_interrupt_enabler.o: drivers/hardware_interrupt_enabler.s
+	nasm -f elf drivers/hardware_interrupt_enabler.s -o drivers/hardware_interrupt_enabler.o
+
+kernel.elf: source/loader.o source/functions.o source/kmain.o drivers/frame_buffer.o drivers/io.o drivers/pic.o drivers/interrupts.o drivers/keyboard.o drivers/input.o drivers/interrupt_asm.o drivers/interrupt_handlers.o drivers/hardware_interrupt_enabler.o
+	ld -T source/link.ld -melf_i386 source/loader.o source/functions.o source/kmain.o drivers/frame_buffer.o drivers/io.o drivers/pic.o drivers/interrupts.o drivers/keyboard.o drivers/input.o drivers/interrupt_asm.o drivers/interrupt_handlers.o drivers/hardware_interrupt_enabler.o -o kernel.elf
 
 os.iso: kernel.elf
 	cp kernel.elf iso/boot/
